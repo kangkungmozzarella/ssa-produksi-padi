@@ -225,10 +225,21 @@ def _parse_form_row(form):
     return tanggal, ton
 
 
+BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+            'Agustus', 'September', 'Oktober', 'November', 'Desember']
+
+
 @app.route('/data')
 @login_required
 def data_produksi():
-    rows = get_db().execute('SELECT * FROM data_produksi ORDER BY tanggal').fetchall()
+    rows = [dict(r) for r in get_db().execute('SELECT * FROM data_produksi ORDER BY tanggal').fetchall()]
+    # Kolom pendukung seperti pada data mentah pabrik, dihitung dari kolom ton (bukan masukan SSA)
+    riwayat = []
+    for row in rows:
+        row['bulan'] = BULAN_ID[int(row['tanggal'][5:7]) - 1]
+        row['ton_kemarin'] = riwayat[-1] if riwayat else None
+        row['rata7'] = sum(riwayat[-7:]) / len(riwayat[-7:]) if riwayat else None
+        riwayat.append(row['ton'])
     df = load_series()
     return render_template('data/index.html', rows=rows,
                            problem=series_problems(df) if not df.empty else None)

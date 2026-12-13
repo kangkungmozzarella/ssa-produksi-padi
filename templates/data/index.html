@@ -6,7 +6,8 @@
     <div>
         <h1>Data Produksi Padi</h1>
         <p>Produksi harian (ton) yang menjadi masukan peramalan SSA. Data harus berurutan setiap hari tanpa tanggal
-            yang terlewat.{% if not is_admin %} Perubahan data hanya dapat dilakukan oleh admin.{% endif %}</p>
+            yang terlewat. Kolom produksi hari sebelumnya dan rata-rata 7 hari dihitung otomatis dari kolom produksi
+            sebagai informasi pendukung.{% if not is_admin %} Perubahan data hanya dapat dilakukan oleh admin.{% endif %}</p>
     </div>
     {% if is_admin %}
     <div class="page-actions">
@@ -33,7 +34,10 @@
                     <tr>
                         <th>No</th>
                         <th>Tanggal</th>
+                        <th>Bulan</th>
                         <th>Produksi (ton)</th>
+                        <th>Produksi Hari Sebelumnya (ton)</th>
+                        <th>Rata-rata 7 Hari (ton)</th>
                         {% if is_admin %}<th>Aksi</th>{% endif %}
                     </tr>
                 </thead>
@@ -42,7 +46,10 @@
                     <tr>
                         <td>{{ loop.index }}</td>
                         <td data-order="{{ row.tanggal }}">{{ row.tanggal|tgl }}</td>
+                        <td>{{ row.bulan }}</td>
                         <td>{{ row.ton|angka }}</td>
+                        <td>{{ row.ton_kemarin|angka if row.ton_kemarin is not none else '-' }}</td>
+                        <td>{{ row.rata7|angka if row.rata7 is not none else '-' }}</td>
                         {% if is_admin %}
                         <td class="text-nowrap">
                             <button type="button" class="btn btn-sm btn-outline-secondary btn-ubah"
@@ -180,7 +187,7 @@
             pageLength: 31,
             lengthMenu: [31, 62, 100, 366],
             order: [[1, 'asc']],
-            {% if is_admin %}columnDefs: [{ targets: 3, orderable: false, searchable: false }],{% endif %}
+            {% if is_admin %}columnDefs: [{ targets: 6, orderable: false, searchable: false }],{% endif %}
         });
     }
 </script>

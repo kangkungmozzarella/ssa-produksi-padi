@@ -44,9 +44,10 @@ instance/           Database SQLite (dibuat otomatis, tidak ikut repo)
 ```
 
 ## Menjalankan
-```bash
+Jalankan di Command Prompt (CMD) dari folder proyek:
+```bat
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
